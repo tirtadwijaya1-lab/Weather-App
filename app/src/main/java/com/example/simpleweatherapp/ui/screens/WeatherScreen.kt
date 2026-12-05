@@ -1,8 +1,10 @@
 package com.example.simpleweatherapp.ui.screens
 
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.tween
-import androidx.compose.foundation.background
+import android.os.Build
+import androidx.annotation.RequiresApi
+//import androidx.compose.animation.animateColorAsState
+//import androidx.compose.animation.core.tween
+//import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -27,7 +29,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
+//import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
@@ -43,11 +45,16 @@ import com.example.simpleweatherapp.domain.model.WeatherType
 import com.example.simpleweatherapp.ui.WeatherUiState
 import com.example.simpleweatherapp.ui.WeatherViewModel
 import com.example.simpleweatherapp.ui.theme.SimpleWeatherAppTheme
-import com.example.simpleweatherapp.ui.theme.getDynamicGradient
+import com.example.simpleweatherapp.ui.theme.WeatherBackgroundType
+import com.example.simpleweatherapp.ui.theme.WeatherDynamicBackground
+//import com.example.simpleweatherapp.ui.theme.getDynamicGradient
 import java.text.SimpleDateFormat
+import java.time.LocalTime
+import java.time.ZoneId
 import java.util.Date
 import java.util.Locale
 
+@RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun WeatherScreen(
     weatherViewModel: WeatherViewModel = hiltViewModel()
@@ -76,66 +83,81 @@ fun WeatherScreen(
     }
 }
 
+@RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun WeatherContent(
     weatherData: WeatherInfo
 ) {
-    val targetColors = getDynamicGradient(weatherData.weatherType)
-    val topColor by animateColorAsState(targetColors[0], tween(800), "topColor")
-    val bottomColor by animateColorAsState(targetColors[1], tween(800), "bottomColor")
+//    val targetColors = getDynamicGradient(weatherData.weatherType)
+//    val topColor by animateColorAsState(targetColors[0], tween(800), "topColor")
+//    val bottomColor by animateColorAsState(targetColors[1], tween(800), "bottomColor")
+    val weatherBgType: WeatherBackgroundType = when (weatherData.weatherType) {
+        WeatherType.RAIN, WeatherType.THUNDERSTORM, WeatherType.DRIZZLE -> WeatherBackgroundType.RAINY
+        WeatherType.CLOUDS, WeatherType.SNOW, WeatherType.ATMOSPHERE -> WeatherBackgroundType.CLOUDY
+        else -> {
+            val currentHour = LocalTime.now(ZoneId.systemDefault()).hour
+            when (currentHour) {
+                in 6..16 -> WeatherBackgroundType.CLEAR_DAY
+                in 17..18 -> WeatherBackgroundType.SUNSET_DUSK
+                else -> WeatherBackgroundType.CLEAR_NIGHT
+            }
+        }
+    }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .statusBarsPadding()
-//            .padding(horizontal = 16.dp)
-            .background(brush = Brush.verticalGradient(listOf(topColor, bottomColor)))
-    ) {
-        /** Weather Section*/
+    WeatherDynamicBackground(weatherBgType) {
         Column(
             modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp),
-            horizontalAlignment = Alignment.End,
+                .fillMaxSize()
+                .statusBarsPadding()
+            // .padding(horizontal = 16.dp)
+            // .background(brush = Brush.verticalGradient(listOf(topColor, bottomColor)))
         ) {
-            Text(
-                "${weatherData.temperature} °C",
-                modifier = Modifier.padding(vertical = 8.dp),
-                style = MaterialTheme.typography.displayLarge,
-                color = Color.White
-            )
-
-            Text(
-                weatherData.mainWeather,
-                modifier = Modifier.padding(vertical = 8.dp),
-                style = MaterialTheme.typography.titleLarge,
-                color = Color.White
-            )
-
-            AsyncImage(
-                model = weatherData.weatherIcon,
+            /** Weather Section*/
+            Column(
                 modifier = Modifier
-                    .padding(bottom = 8.dp)
-                    .size(100.dp),
-                contentScale = ContentScale.Crop,
-                contentDescription = weatherData.mainWeather,
-                placeholder = painterResource(R.drawable.ic_launcher_foreground),
-                error = painterResource(R.drawable.ic_launcher_foreground),
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp),
+                horizontalAlignment = Alignment.End,
+            ) {
+                Text(
+                    "${weatherData.temperature} °C",
+                    modifier = Modifier.padding(vertical = 8.dp),
+                    style = MaterialTheme.typography.displayLarge,
+                    color = Color.White
+                )
+
+                Text(
+                    weatherData.mainWeather,
+                    modifier = Modifier.padding(vertical = 8.dp),
+                    style = MaterialTheme.typography.titleLarge,
+                    color = Color.White
+                )
+
+                AsyncImage(
+                    model = weatherData.weatherIcon,
+                    modifier = Modifier
+                        .padding(bottom = 8.dp)
+                        .size(100.dp),
+                    contentScale = ContentScale.Crop,
+                    contentDescription = weatherData.mainWeather,
+                    placeholder = painterResource(R.drawable.ic_launcher_foreground),
+                    error = painterResource(R.drawable.ic_launcher_foreground),
+                )
+            }
+
+            /** Forecast Section */
+            HorizontalDivider(modifier = Modifier.height(24.dp), thickness = 2.dp)
+
+            Text(
+                "5-Day Forecast",
+                style = MaterialTheme.typography.titleMedium,
+                color = Color.White,
+                modifier = Modifier.padding(start = 16.dp, bottom = 12.dp)
             )
+
+            if (weatherData.dailyForecastLists != null)
+                ForecastContent(weatherData.dailyForecastLists)
         }
-
-        /** Forecast Section */
-        HorizontalDivider(modifier = Modifier.height(24.dp), thickness = 2.dp)
-
-        Text(
-            "5-Day Forecast",
-            style = MaterialTheme.typography.titleMedium,
-            color = Color.White,
-            modifier = Modifier.padding(start = 16.dp, bottom = 12.dp)
-        )
-
-        if (weatherData.dailyForecastLists != null)
-            ForecastContent(weatherData.dailyForecastLists)
     }
 }
 
@@ -189,6 +211,7 @@ fun ForecastContent(
     }
 }
 
+@RequiresApi(Build.VERSION_CODES.O)
 @Preview(showBackground = true)
 @Composable
 fun WeatherContentPreview() {
@@ -197,7 +220,7 @@ fun WeatherContentPreview() {
         mainWeather = "Clouds",
         weatherDescription = "Moderate Rain",
         weatherIcon = "https://openweathermap.org/payload/api/media/file/10d@2x.png",
-        weatherType = WeatherType.SNOW,
+        weatherType = WeatherType.CLEAR,
         temperature = 28,
         tempMin = 24,
         tempMax = 31,

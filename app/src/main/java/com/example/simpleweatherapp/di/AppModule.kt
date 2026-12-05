@@ -1,3 +1,5 @@
+@file:Suppress("unused")
+
 package com.example.simpleweatherapp.di
 
 import com.example.simpleweatherapp.data.remote.WeatherApiService
@@ -38,6 +40,7 @@ object NetworkModule {
     fun provideRetrofit(okHttpClient: OkHttpClient = provideOkhttpClient()): Retrofit =
         Retrofit.Builder()
             .baseUrl("https://api.openweathermap.org")
+            .client(okHttpClient)
             .addConverterFactory(GsonConverterFactory.create())
             .build()
 
