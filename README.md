@@ -1,6 +1,6 @@
 # 🌦️ WeatherApp (Jetpack Compose + Hilt)
 
-A modern Android weather application built with **Kotlin**, **Jetpack Compose**, and **Dagger Hilt**. It integrates the **OpenWeatherMap One Call API** to display real-time weather conditions, a 7-day forecast, and an animated dynamic UI gradient that adapts to current weather conditions.
+A modern Android weather application built with **Kotlin**, **Jetpack Compose**, and **Dagger Hilt**. It integrates the **OpenWeatherMap API** to display real-time weather conditions, a 5-day forecast, and a dynamic UI gradient that adapts to current weather conditions.
 
 ---
 
@@ -9,10 +9,10 @@ A modern Android weather application built with **Kotlin**, **Jetpack Compose**,
 This project follows **Google's Official App Architecture** combined with **Clean Architecture principles** and **MVVM (Model-View-ViewModel)** with Unidirectional Data Flow (UDF):
 
 ```text
-┌─────────────────────────────────────────────────────────────┐
-│                         UI Layer                            │
+┌───────────────────────────────────────────────────────────────┐
+│                         UI Layer                              │
 │  WeatherScreen (Compose) ◄──── StateFlow ──── WeatherViewModel│
-└─────────────────────────────────────────────────────────────┘
+└───────────────────────────────────────────────────────────────┘
                                │
                                ▼ Calls Interface
 ┌─────────────────────────────────────────────────────────────┐
@@ -43,7 +43,7 @@ app/src/main/java/com/example/weatherapp/
 ├── data/
 │   ├── remote/
 │   │   ├── WeatherApiService.kt     # Retrofit HTTP endpoint definitions
-│   │   └── WeatherDto.kt            # Raw JSON response models
+│   │   └── WeatherResponseDto.kt    # Raw JSON response models
 │   └── repository/
 │       └── WeatherRepositoryImpl.kt # Fetches remote data & maps DTOs to Domain models
 │
@@ -52,15 +52,16 @@ app/src/main/java/com/example/weatherapp/
 │
 ├── domain/
 │   ├── model/
-│   │   └── WeatherModels.kt         # Clean, UI-ready data classes & condition enums
+│   │   └── WeatherInfo.kt           # Clean, UI-ready data classes & condition enums
 │   └── repository/
 │       └── WeatherRepository.kt     # Repository contract/interface
 │
 ├── ui/
+│   ├── screens/
+│   │   └── WeatherScreen.kt                # Jetpack Compose UI & state rendering
 │   ├── theme/
-│   │   └── DynamicTheme.kt          # Color gradient mappings per weather condition
-│   ├── WeatherScreen.kt             # Jetpack Compose UI & state rendering
-│   └── WeatherViewModel.kt          # State holder managing Coroutines & StateFlow
+│   │   └── WeatherDynamicBackground.kt     # Color gradient mappings per weather condition
+│   └── WeatherViewModel.kt                 # State holder managing Coroutines & StateFlow
 │
 ├── MainActivity.kt                  # Single-activity entry point (@AndroidEntryPoint)
 └── WeatherApplication.kt            # Application class initializing Hilt (@HiltAndroidApp)
@@ -80,6 +81,6 @@ app/src/main/java/com/example/weatherapp/
 ---
 
 ## 🚀 Setup Instructions
-1. Obtain an API key from [OpenWeatherMap](https://openweathermap.org) (One Call API 3.0).
+1. Obtain an API key from [OpenWeatherMap](https://openweathermap.org).
 2. Open `di/AppModule.kt` and replace `"YOUR_OPENWEATHERMAP_API_KEY"` with your active API key.
 3. Sync Gradle and run the app on an Android device or emulator (API 26+).
